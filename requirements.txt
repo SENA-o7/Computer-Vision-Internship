@@ -1,0 +1,12 @@
+opencv-python
+numpy
+mediapipe
+ultralytics
+reflex
+matplotlib
+scipy
+cvzone
+pandas
+scikit-learn
+
+
