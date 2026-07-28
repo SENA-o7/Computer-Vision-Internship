@@ -62,3 +62,7 @@ venv.bak/
 !Hafta4/assets/*.png
 !Hafta4/assets/*.jpg
 !Hafta4/assets/*.jpeg
+
+# Medya klasörlerini (ve içindeki her şeyi) tamamen yoksay
+**/medya/
+
