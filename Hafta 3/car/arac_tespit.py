@@ -67,6 +67,10 @@ while True:
 
     # 4 videodan da sırayla birer kare (frame) okuyorum.
     for i, cap in enumerate(caps):
+        # Videoyu hızlandırmak için aradaki bazı kareleri atlıyoruz (Fast-forward)
+        cap.read()
+        cap.read()
+        
         ret, frame = cap.read()
         
         # Eğer videolardan biri biterse, akışı başa sararak (loop) süreklilik sağlıyorum.
@@ -133,7 +137,15 @@ while True:
         processed_frames.append(current_frame)
 
 
-    # 5. 2x2 KARE MATRİS (GRID) OLUŞTURMA
+    # 5. KARE MATRİS (GRID) OLUŞTURMA
+    # 3 videomuz kaldığı için (car4'ü sildik), grid'i 2 üstte 1 altta (veya yan yana 3 tane) gösterecek şekilde ayarlamalıyız.
+    # car4 olmadığı için processed_frames'te 3 eleman var. Grid hatası almamak için 4. bir boş kare (siyah ekran) ekleyelim.
+    if len(processed_frames) == 3:
+        import numpy as np
+        blank_frame = np.zeros((target_h, target_w, 3), dtype=np.uint8)
+        cv2.putText(blank_frame, "Video 4 Kaldirildi", (150, target_h//2), cv2.FONT_HERSHEY_SIMPLEX, 1, (255,255,255), 2)
+        processed_frames.append(blank_frame)
+
     # Yatayda üstteki iki videoyu (1 ve 2) birleştiriyorum.
     top_row = cv2.hconcat([processed_frames[0], processed_frames[1]])
     # Yatayda alttaki iki videoyu (3 ve 4) birleştiriyorum.
