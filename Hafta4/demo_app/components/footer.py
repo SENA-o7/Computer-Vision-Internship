@@ -18,7 +18,7 @@ def footer() -> rx.Component:
                 ),
                 rx.link(
                     rx.image(src="/pixel_github.png", width="38px", height="38px", image_rendering="pixelated", transition="transform 0.2s", _hover={"transform": "scale(1.2)"}),
-                    href="https://github.com/SENA-o7",
+                    href="https://github.com/SENA-o7/Computer-Vision-Internship",
                     is_external=True
                 ),
                 spacing="4"
