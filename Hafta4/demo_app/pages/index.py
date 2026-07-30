@@ -47,7 +47,7 @@ def index() -> rx.Component:
         pixel_window(),
         
         rx.vstack(
-            navbar(),
+            navbar(active_url="/"),
             rx.box(
                 rx.vstack(
                     rx.box(

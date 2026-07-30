@@ -1,7 +1,7 @@
 """
 Balloon Shooter - Hand Tracking Game
 ------------------------------------
-İşaret parmağı ucu ile nişan al, balona dokunarak veya pinch yaparak patlat!
+İşaret parmağı ucu ile nişan al, balona  pinch yaparak patlat!
 """
 
 import math

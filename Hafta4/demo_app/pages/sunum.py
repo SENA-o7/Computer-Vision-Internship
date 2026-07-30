@@ -4,7 +4,7 @@ from demo_app.components.footer import footer
 
 def sunum() -> rx.Component:
     return rx.vstack(
-        navbar(),
+        navbar(active_url="/sunum"),
         rx.box(
             rx.vstack(
                 rx.heading("Sunum", size="8", margin_bottom="20px"),

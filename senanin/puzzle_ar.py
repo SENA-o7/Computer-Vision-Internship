@@ -5,6 +5,15 @@ import random
 import math
 import sys
 
+"""
+AR Yapboz Oyunu (Jigsaw Puzzle AR)
+----------------------------------
+Bu oyunda kamera görüntüsünden 2 elinizle çerçeve (makas) yapıp kameradaki
+bir alanı kesersiniz. Daha sonra bu kesilen resim parçalara (yapboz) bölünür.
+Ekrana dağılan parçaları parmaklarınızla çimdik (pinch) yaparak sürükleyip 
+doğru yerlerine oturtmaya (snap) çalışırsınız.
+"""
+
 # ============================================================================
 # AYARLAR
 # ============================================================================
@@ -18,9 +27,10 @@ BLUE = (0, 140, 255)
 RED = (255, 0, 0)
 YELLOW = (255, 220, 0)
 
-STATE_FRAMING = 0
-STATE_PLAYING = 1
-STATE_WON = 2
+# Oyunun Aşamaları (Durum Makinesi / State Machine)
+STATE_FRAMING = 0 # 1. Aşama: Kamera açık, ellerle çerçeve yapıp fotoğraf çekme modu
+STATE_PLAYING = 1 # 2. Aşama: Parçalar dağıldı, kullanıcı yapbozu çözmeye çalışıyor
+STATE_WON = 2     # 3. Aşama: Tüm parçalar doğru yerine oturdu, oyun bitti
 
 PUZZLE_SIZE = 450
 GRID_SIZE = 3
@@ -83,6 +93,10 @@ def is_pinch_closed(hand_landmarks):
 
 
 def create_puzzle_pieces(camera_surf, crop_rect):
+    """
+    Kullanıcının iki eliyle belirlediği dikdörtgen alanı (crop_rect) kameradan keser
+    ve bunu GRID_SIZE (örn: 3x3 = 9) kadar ufak parçalara bölerek yapboz parçası (Piece) nesneleri oluşturur.
+    """
     cx, cy, cw, ch = crop_rect
 
     x1 = max(0, cx)
@@ -97,7 +111,10 @@ def create_puzzle_pieces(camera_surf, crop_rect):
         print(f"[HATA] Cok kucuk bir alan secildi: {valid_w}x{valid_h}")
         return None
 
+    # O anki kameradan "Subsurface" (alt-yüzey) alarak fotoğrafı kesiyoruz.
     crop_surf = camera_surf.subsurface((x1, y1, valid_w, valid_h)).copy()
+    
+    # Kesilen fotoğrafı yapboz tahtasının boyutuna (450x450) sündürüyoruz (scale)
     crop_surf = pygame.transform.scale(crop_surf, (PUZZLE_SIZE, PUZZLE_SIZE))
 
     pieces = []
@@ -197,7 +214,7 @@ def main():
             if results.multi_hand_landmarks:
                 detected_hands = list(results.multi_hand_landmarks)
 
-                # Önce handedness ile eşle
+                # 1. YÖNTEM: MediaPipe'ın kendi Sol/Sağ el tahmini (Handedness) ile eşle
                 if results.multi_handedness:
                     for h_landmarks, h_handedness in zip(results.multi_hand_landmarks, results.multi_handedness):
                         label = h_handedness.classification[0].label
@@ -206,7 +223,8 @@ def main():
                         elif label == "Right" and right_hand is None:
                             right_hand = h_landmarks
 
-                # Handedness kararsızsa fallback: x eksenine göre soldaki/sağdaki eli ata
+                # 2. YÖNTEM (Fallback): Eğer MediaPipe ellerin sağ mı sol mu olduğunu karıştırırsa (bazen olur),
+                # Ellerin ekrandaki X koordinatlarına bak. Solda duran el Left, sağda duran el Right olsun.
                 if len(detected_hands) >= 2 and (left_hand is None or right_hand is None):
                     hand_with_anchor = []
                     for h in detected_hands[:2]:
@@ -313,24 +331,33 @@ def main():
                         pinch_y = int(((thumb.y + index.y) / 2) * HEIGHT)
                         break
 
+            # OYUN MODU (Yapboz parçalarını sürükleme)
             if state == STATE_PLAYING:
                 if is_pinching:
+                    # Eğer kullanıcı çimdik yapıyorsa ve elinde henüz bir parça yoksa:
                     if dragging_piece is None:
+                        # Çimdik yapılan koordinatta (pinch_x, pinch_y) bir yapboz parçası var mı diye kontrol et
                         for piece in reversed(pieces):
+                            # Eğer parça yerine henüz kilitlenmemişse ve parmağımız o parçanın üzerindeyse onu tut.
                             if not piece.is_locked and piece.rect.collidepoint((pinch_x, pinch_y)):
                                 dragging_piece = piece
                                 break
 
+                    # Elimde bir parça varsa, parçanın merkezini parmağımla aynı yere eşitle (sürükle/drag).
                     if dragging_piece:
                         dragging_piece.rect.center = (pinch_x, pinch_y)
                 else:
+                    # Kullanıcı çimdiği bıraktıysa (parça düştü)
                     if dragging_piece:
                         tx, ty = dragging_piece.target_pos
+                        
+                        # Parçanın düştüğü yer, asıl olması gereken (hedef) yere yeterince yakın mı?
                         dist_to_target = math.hypot(dragging_piece.rect.x - tx, dragging_piece.rect.y - ty)
 
+                        # SNAP MEKANİZMASI: Belli bir mesafeden (SNAP_DIST = 40px) daha yakınsa parçayı hedef yuvaya "mıknatıs" gibi oturt.
                         if dist_to_target < SNAP_DIST:
                             dragging_piece.rect.topleft = (tx, ty)
-                            dragging_piece.is_locked = True
+                            dragging_piece.is_locked = True # Parça kilitlendi, artık hareket ettirilemez!
 
                         dragging_piece = None
 

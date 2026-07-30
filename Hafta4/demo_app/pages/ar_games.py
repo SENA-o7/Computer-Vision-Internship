@@ -15,7 +15,7 @@ def game_card(title: str, description: str, script_name: str, icon_src: str) -> 
 
 def ar_games() -> rx.Component:
     return rx.vstack(
-        navbar(),
+        navbar(active_url="/ar-games"),
         rx.box(
             rx.vstack(
                 rx.heading("Sena'nın Minik Projeleri", size="8", margin_bottom="20px"),

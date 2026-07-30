@@ -59,7 +59,9 @@ ORANGE = (255, 130, 30)
 
 
 # ============================================================
-# YARDIMCI FONKSİYONLAR
+# YARDIMCI FONKSİYONLAR (Çizim ve Matematiksel Hesaplamalar)
+# Bu bölümdeki fonksiyonlar oyunun 3 boyutlu görünümünü (perspektif)
+# ve ekrandaki nesnelerin (araba, engel, yol) çizimini yönetir.
 # ============================================================
 def clamp(v, lo, hi):
     return max(lo, min(hi, v))
@@ -164,6 +166,11 @@ def draw_car(surface, x, y, scale=1.0, jumping=False, tilt_angle=0.0):
 
 
 def draw_obstacle(surface, x, y, size, obstacle_type):
+    """
+    Ekrana engelleri çizer. İki tip engel vardır:
+    1. "solid": Zıplanamayan kalın beton bariyer. Çarparsanız hasar alırsınız.
+    2. "jumpable": Üzerinden zıplanabilen turuncu koni/bariyer.
+    """
     if obstacle_type == "solid":
         # Zıplanamaz engel: kalın blok bariyer
         body_w = int(size * 1.9)
@@ -230,6 +237,16 @@ def finger_fold_score(hand_landmarks):
 
 
 def detect_gestures(hand_landmarks):
+    """
+    MediaPipe'tan gelen el iskeleti (21 nokta) verisini kullanarak
+    kullanıcının hangi el hareketini yaptığını tespit eder.
+    
+    Dönüş Değerleri:
+    - is_pinch: Başparmak ve işaret parmağı birleşik mi? (Zıplama)
+    - is_open_hand: El tamamen açık mı? (Durdurma/Pause)
+    - is_fist: El yumruk şeklinde mi? (Hızlanma/Boost)
+    - index_tip: İşaret parmağının ucunun koordinatları (Sağ/Sol yönlendirme)
+    """
     index_tip = hand_landmarks.landmark[8]
     index_pip = hand_landmarks.landmark[6]
     thumb_tip = hand_landmarks.landmark[4]
@@ -331,19 +348,23 @@ def main():
         if results.multi_hand_landmarks:
             hand_seen = True
             hand = results.multi_hand_landmarks[0]
+            
+            # El hareketlerini analiz et
             pinch, open_hand, fist, index_tip = detect_gestures(hand)
 
-            # Sağ/sol kontrol -> işaret parmağı x
+            # --- SAĞ/SOL KONTROLÜ (İşaret Parmağı ile) ---
             import numpy as np
-            # Hareketi kolaylaştırmak için 0.25 - 0.75 aralığını tüm ekrana yayıyoruz
+            # Kameradaki işaret parmağının X eksenindeki konumunu oyun ekranına uyarlıyoruz.
+            # Parmağı çok uçlara götürmemek için [0.25 - 0.75] aralığını baz alıyoruz.
             target_x = int(np.interp(index_tip.x, [0.25, 0.75], [0, WIDTH]))
 
-            # hafif smoothing
+            # Arabanın sağa/sola kayarken yumuşak (smooth) hareket etmesi için
+            # direkt yeni konuma atlamak yerine mevcut konumla yeni konum arasında geçiş yapıyoruz.
             prev_x = car_x
             car_x = int(0.22 * target_x + 0.78 * car_x)
             car_x = clamp(car_x, 130, WIDTH - 130)
 
-            # Eğim (tilt) hesabı: Harekete zıt yönde hafif eğilme
+            # Eğim (tilt) hesabı: Araba sağa kayarken sola yatması için fiziksel bir detay
             tilt_target = (prev_x - car_x) * 0.4
             tilt_target = clamp(tilt_target, -25, 25)
             car_tilt = 0.15 * tilt_target + 0.85 * car_tilt
@@ -433,7 +454,7 @@ def main():
                 new_coins.append(c)
         coins = new_coins
 
-        # Obstacles
+        # Engeller
         new_obstacles = []
         for o in obstacles:
             o["y"] += game_flow_speed

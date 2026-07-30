@@ -1,3 +1,13 @@
+"""
+Çiçek Büyütme AR (Artırılmış Gerçeklik)
+---------------------------------------
+NOT: Normalde bu tarz interaktif parçacık (particle), fraktal ağaç ve jeneratif
+görsel efekt (VFX) projeleri profesyonel sektörde "TouchDesigner" gibi
+node tabanlı araçlarla yapılmaktadır. Ancak ben mantığını kavrayabilmek,
+matematiğini ve bilgisayarlı görü entegrasyonunu (MediaPipe) test etmek
+amacıyla bu sistemi tamamen sıfırdan Python ile kodlayarak modelledim.
+"""
+
 import cv2
 import mediapipe as mp
 import pygame
@@ -27,36 +37,49 @@ def calculate_distance(lm1, lm2):
     return math.hypot(lm1.x - lm2.x, lm1.y - lm2.y)
 
 def load_image_clean_bg(filepath):
+    """
+    Arka planı tam temizlenmemiş (hafif beyazlık veya siyahlık kalmış) çiçek resimlerinin 
+    kenarlarındaki istenmeyen pürüzleri (halo/tırtık) siler ve oyun motoru (Pygame)
+    için şeffaf (saydam/alpha) arka planlı kaliteli bir görsele çevirir.
+    """
     img = cv2.imread(filepath)
     if img is None:
         surf = pygame.Surface((50, 50), pygame.SRCALPHA)
         return surf
     
-    # Gri tonda maske olustur
+    # Gri tonda maske oluştur (Arka plan ile objeyi ayırmak için)
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     
-    # Cok agresif esikleme (50'nin alti tamamen siyah/saydam sayilir)
+    # Çok agresif eşikleme (thresholding): 50'nin altındaki koyu alanlar tamamen görünmez (siyah) yapılır.
     _, mask = cv2.threshold(gray, 50, 255, cv2.THRESH_BINARY)
     
-    # Kenarlardaki "koyu halo/halka" izlerini tamamen kazimak icin Erozyon (Erode) uygula
+    # Kenarlardaki "koyu halo/halka" izlerini tamamen kazımak için Erozyon (Erode) uygula
+    # Bu sayede çiçeğin etrafı sanki makasla kesilmiş gibi net olur.
     kernel = np.ones((7,7), np.uint8)
     mask = cv2.erode(mask, kernel, iterations=1)
     
-    # Kenarlari hafifce yumusat (siyahlik olmadan pürüzsüz alpha blending)
+    # Keskin kesilmiş kenarları hafifçe yumuşat (siyahlık olmadan pürüzsüz Alpha Blending)
     mask = cv2.GaussianBlur(mask, (5,5), 0)
     
-    # Goruntuyu RGB formatina cevir
+    # Görüntüyü Pygame'in anlayacağı RGB formatına çevir
     img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
     
-    # RGB ve Maskeyi birlestirip RGBA elde et
+    # RGB renkleri ve Alpha (şeffaflık) maskesini üst üste yapıştırarak 4 kanallı RGBA elde et
     rgba = np.dstack((img, mask))
     surf = pygame.image.frombuffer(rgba.tobytes(), rgba.shape[1::-1], "RGBA")
     return surf.convert_alpha()
 
+
 def draw_fractal_plant(surface, x, y, angle, length, thickness, depth, max_depth, scale, flower_img, leaf_img):
-    # En uc noktalara (veya dal cok kisaysa) cicek ciz
+    """
+    Öz Yinelemeli (Recursive) Fraktal Ağaç Çizim Algoritması.
+    Ana gövdeden başlayarak kendi kendini çağıran bir fonksiyon sayesinde, 
+    her bir dalın ucuna yeni ve daha ince 2 tane dal ekler. 
+    Bu matematiksel tekrar, doğadaki gerçek ağaç dallanmasını taklit eder.
+    """
+    # Taban Şartı (Base Case): En uç noktalara geldiysek (derinlik 0 ise) dal çizme, sadece çiçek çiz!
     if depth == 0 or length < 5:
-        # Cicek boyutu dalin uzunluguyla orantili ama belli bir aralikta olsun
+        # Çiçek boyutu dalın uzunluğuyla orantılı ama belli bir sınır aralığında (20-200px) olsun
         flower_size = int(120 * scale * (length / 80.0))
         flower_size = max(20, min(200, flower_size))
         
@@ -66,30 +89,33 @@ def draw_fractal_plant(surface, x, y, angle, length, thickness, depth, max_depth
             surface.blit(scaled_flower, rect.topleft)
         return
         
+    # Dalın biteceği noktanın X ve Y eksenindeki konumunu (Trigonometri ile) hesapla
     end_x = x + math.cos(math.radians(angle)) * length
     end_y = y + math.sin(math.radians(angle)) * length
     
-    # Dal rengi ve cizimi (kahverengi tonlari)
+    # Dal rengi ve çizimi (kahverengi tonları)
     pygame.draw.line(surface, (75, 54, 33), (x, y), (end_x, end_y), max(1, int(thickness)))
     
-    # Dalin uzerine asimetrik bir sekilde yaprak yerlestir
+    # Dalın üzerine asimetrik bir şekilde yaprak yerleştir
     if depth < max_depth:
         leaf_size = int(60 * scale)
         if leaf_size > 5:
             scaled_leaf = pygame.transform.scale(leaf_img, (leaf_size, leaf_size))
-            # Yaprak rotasyonunu dogal gostermek icin biraz aci katin
+            # Yaprak rotasyonunu doğal göstermek için dalların sağ/sol durumuna göre zıt açı ver
             rot_angle = -angle - 45 if depth % 2 == 0 else -angle + 45
             rot_leaf = pygame.transform.rotate(scaled_leaf, rot_angle)
             
-            # Yapragi dalin ortasina yerlestir
+            # Yaprağı tam dalın ortasına yerleştir (Orta Nokta formülü)
             mid_x = x + (end_x - x) * 0.5
             mid_y = y + (end_y - y) * 0.5
             rect = rot_leaf.get_rect(center=(mid_x, mid_y))
             surface.blit(rot_leaf, rect.topleft)
 
-    # Diger iki dali uret (Asimetrik kirilmalar agaci daha gercekci yapar)
+    # RECURSIVE ÇAĞRI: Mevcut dalın ucundan (end_x, end_y) bir sağa bir de sola iki yeni dal çıkar!
+    # Asimetrik açılar (-22 ve +28) ağacın robot gibi değil doğal ve organik görünmesini sağlar.
     draw_fractal_plant(surface, end_x, end_y, angle - 22, length * 0.8, thickness * 0.7, depth - 1, max_depth, scale, flower_img, leaf_img)
     draw_fractal_plant(surface, end_x, end_y, angle + 28, length * 0.7, thickness * 0.7, depth - 1, max_depth, scale, flower_img, leaf_img)
+
 
 def main():
     pygame.init()

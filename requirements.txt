@@ -8,5 +8,5 @@ scipy
 cvzone
 pandas
 scikit-learn
-
+pygame
 

@@ -12,8 +12,7 @@
 
 ## Zorlandığımız Kısımlar
 * **Işık ve Açı Değişimleri:** Template Matching (Şablon eşleştirme) yaparken, aranılan nesnenin boyutu veya açısı değiştiğinde algoritmanın çaresiz kalması büyük bir zorluktu.
-* **Geleneksel Algoritmaların Kusurları:** Haar Cascades ve HOG algoritmalarıyla insan tespit etmeye çalışırken çok fazla "False Positive" (yanlış algılama) aldık. Arka plandaki bir ağacı veya gölgeyi insan sanabiliyordu. Bunları filtrelemek için parametreleri (scaleFactor, minNeighbors) ayarlamak oldukça zaman aldı.
-* **Video Döngüleri (While Loops):** Tek bir fotoğrafı işlemekten farklı olarak, videodaki saniyede 30 kareyi (FPS) eş zamanlı işlemek ve frame (kare) atlamadan doğru mantığı kurmak performans ve senkronizasyon zorlukları yarattı.
+* **Geleneksel Algoritmaların Kusurları:** Haar Cascades ve HOG algoritmalarıyla insan tespit etmeye çalışırken çok fazla "False Positive" (yanlış algılama) aldık. Arka plandaki bir ağacı veya gölgeyi insan sanabiliyordu. Bunları filtrelemek için parametreleri (scaleFactor, minNeighbors) ayarlamak denendi.
 
 ## Neler Öğrendik?
 Bu hafta, modern yapay zekanın (Deep Learning) neden geleneksel yöntemlerin yerini aldığını uygulamalı olarak anladım. Geleneksel CV teknikleri (Haar, HOG) kontrollü ortamlarda iyi çalışsa da, dinamik ve karmaşık videolarda oldukça kırılgandı. Ayrıca video işlemenin temelde bir `while True:` döngüsü içinde saniyede onlarca fotoğrafı art arda işlemekten ibaret olduğunu ve sayım işlemlerinin nesnelerin "bounding box" merkez noktalarının matematiksel takibiyle yapıldığını öğrendim.

@@ -6,7 +6,7 @@ from demo_app.state import AppState
 
 def hafta3() -> rx.Component:
     return rx.vstack(
-        navbar(),
+        navbar(active_url="/hafta3"),
         rx.box(
             rx.vstack(
                 rx.heading("Hafta 3 - YOLO ile Nesne Tespiti", size="8", margin_bottom="20px"),

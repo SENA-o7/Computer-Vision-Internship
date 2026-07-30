@@ -5,6 +5,16 @@ import sys
 import numpy as np
 import math
 
+"""
+Görünmezlik Karesi AR (Invisibility Cloak)
+------------------------------------------
+Önce arkanızdaki boş arka planı (Background) hafızaya alır.
+Daha sonra iki elinizin işaret parmaklarıyla ekranda bir dikdörtgen çizersiniz.
+Eğer parmaklarınızla çimdik (pinch) hareketi yaparsanız, çizdiğiniz o karenin
+içi görünmez olur (Yani kameradaki o anki görüntünüz silinir ve yerine 
+hafızaya alınan boş arka plan yapıştırılır).
+"""
+
 # ============================================================================
 # AYARLAR
 # ============================================================================
@@ -27,6 +37,11 @@ def norm_to_px(lm):
     return int(lm.x * WIDTH), int(lm.y * HEIGHT)
 
 def rect_from_corners(x1, y1, x2, y2):
+    """
+    İki noktanın (iki elin işaret parmaklarının) koordinatlarını alarak
+    ekranda çizilecek olan dikdörtgenin alanını hesaplar.
+    x1, y1 -> Birinci el, x2, y2 -> İkinci el
+    """
     min_x = clamp(min(x1, x2), 0, WIDTH - 1)
     min_y = clamp(min(y1, y2), 0, HEIGHT - 1)
     max_x = clamp(max(x1, x2), 1, WIDTH)
@@ -34,6 +49,10 @@ def rect_from_corners(x1, y1, x2, y2):
     return pygame.Rect(min_x, min_y, max_x - min_x, max_y - min_y)
 
 def is_pinch_closed(hand_landmarks):
+    """
+    Kullanıcının o eliyle çimdik (pinch) yapıp yapmadığını ölçer.
+    Başparmak (4) ve işaret parmağı (8) arasındaki mesafe eşik değerinden (0.05) küçükse çimdik atılmıştır.
+    """
     thumb = hand_landmarks.landmark[4]
     index = hand_landmarks.landmark[8]
     dist = math.hypot(thumb.x - index.x, thumb.y - index.y)
@@ -85,9 +104,12 @@ def main():
                 if event.key == pygame.K_ESCAPE or event.key == pygame.K_q:
                     running = False
                 elif event.key == pygame.K_b and state == STATE_BG_CAPTURE:
+                    # Kullanıcı B tuşuna bastığında: O anki kamera görüntüsünü
+                    # boş arka plan (Background) olarak kopyala ve hafızaya al.
                     bg_frame = frame.copy()
                     state = STATE_INVISIBILITY
                 elif event.key == pygame.K_r:
+                    # R tuşu: Sistemi sıfırla ve arka planı yeniden çekmeye hazırlan.
                     state = STATE_BG_CAPTURE
                     bg_frame = None
                     invisibility_end_time = 0
@@ -146,12 +168,19 @@ def main():
                 crop_rect = rect_from_corners(lx, ly, rx, ry)
 
             if is_pinching and not locked_rect and crop_rect:
+                # ELLER ÇİMDİK YAPTIYSA:
+                # O anki dikdörtgen alanını "locked_rect" olarak kilitle ve 
+                # görünmezliği 3000 milisaniye (3 saniye) boyunca başlat.
                 locked_rect = crop_rect.copy()
                 invisibility_end_time = current_time + 3000
 
+            # Ekranda uygulanacak aktif dikdörtgeni seç
             active_rect = locked_rect if locked_rect else None
 
+            # BÜYÜNÜN (GÖRÜNMEZLİĞİN) GERÇEKLEŞTİĞİ KISIM (IMAGE MASKING):
             if active_rect and active_rect.width > 0 and active_rect.height > 0:
+                # Kameranın o anki görüntüsünün "sadece dikdörtgenin içindeki" piksellerini siliyoruz,
+                # onun yerine en başta hafızaya aldığımız boş "bg_frame" arka planının o piksellerini yapıştırıyoruz!
                 output_frame[active_rect.y:active_rect.y+active_rect.height, active_rect.x:active_rect.x+active_rect.width] = \
                     bg_frame[active_rect.y:active_rect.y+active_rect.height, active_rect.x:active_rect.x+active_rect.width]
 
