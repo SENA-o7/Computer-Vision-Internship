@@ -1,0 +1,27 @@
+# Jupyter
+.ipynb_checkpoints/
+__pycache__/
+
+# VS Code çalışma alanı
+*.code-workspace
+
+# İndirilen zip'ler (notebook'lar kendileri indiriyor)
+*.zip
+
+# Modeller (çok büyük, GitHub 100 MB üstünü kabul etmiyor)
+*.caffemodel
+*.prototxt
+*.pb
+*.pbtxt
+model/
+models/
+tf_text_graph_ssd.py
+coco_class_labels.txt
+
+# İndirilen ve üretilen resimler, videolar
+*.jpg
+*.png
+*.mp4
+*.avi
+boat/
+images/
