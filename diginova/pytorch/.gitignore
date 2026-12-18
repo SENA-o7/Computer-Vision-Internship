@@ -1,0 +1,21 @@
+﻿# Jupyter
+.ipynb_checkpoints/
+__pycache__/
+
+# Veri setleri ve zip'ler (notebook'lar kendileri indiriyor)
+*.zip
+10_Monkey_Species/
+caltech256_subset/
+F_MNIST_data/
+images/
+inference_data/
+
+# Model ağırlıkları (çok büyük)
+*.pt
+*.pth
+
+# Resimler ve TensorBoard kayıtları
+*.jpg
+*.jpeg
+*.png
+runs/
