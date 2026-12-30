@@ -66,3 +66,10 @@ venv.bak/
 # Medya klasörlerini (ve içindeki her şeyi) tamamen yoksay
 **/medya/
 
+
+# Eski staj klasörleri (sadece yerelde)
+Hafta1/
+Hafta 2/
+Hafta 3/
+Hafta4/
+senanin/

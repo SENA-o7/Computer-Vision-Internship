@@ -1,0 +1,14 @@
+torch
+torchvision
+torchinfo
+torchviz
+ultralytics
+opencv-python
+numpy
+pandas
+matplotlib
+seaborn
+scikit-learn
+tqdm
+pillow
+requests

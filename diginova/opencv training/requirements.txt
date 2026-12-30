@@ -1,0 +1,6 @@
+opencv-contrib-python
+numpy
+matplotlib
+jupyter
+imageio-ffmpeg
+tensorflow

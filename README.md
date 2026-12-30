@@ -1,29 +1,20 @@
-# Bilgisayarlı Görü ve Nesne Tespiti Staj Projesi
+# DigiNova Staj Hazırlık Eğitimleri
 
-Bu proje, 4 haftalık staj programı kapsamında bilgisayarlı görü (Computer Vision) alanında temel seviyeden ileri seviyeye (Derin Öğrenme) kadar uzanan gelişim sürecini içermektedir. Proje boyunca klasik görüntü işleme algoritmalarından başlayarak, modern yapay zeka modelleriyle nesne tespiti yapılmış ve tüm bu süreç modern bir web arayüzü ile taçlandırılmıştır.
+DigiNova staj başlangıcı öncesindeki eğitim görevlerinde yazdığım notebook'lar ve kodlar. Her notebook'ta kodların yanına ne yaptığımı ve nedenini Türkçe not olarak ekledim.
 
-## Kullanılan Teknikler ve Teknolojiler
-* **Görüntü İşleme & Klasik CV:** OpenCV, Numpy, Matplotlib, Scipy
-* **Algoritmalar:** Haar Cascades, HOG (Histogram of Oriented Gradients), Shi-Tomasi, Watershed Segmentasyonu, Template Matching
-* **Derin Öğrenme & Yapay Zeka:** Ultralytics YOLOv11 (Nesne Tespiti), MediaPipe (El/Vücut İskelet Takibi)
-* **Web & Arayüz Geliştirme:** Reflex (Pure Python Full-Stack Framework)
+| Eğitim | Klasör | İçerik |
+|---|---|---|
+| GNL-05 OpenCV Training | [opencv training](./diginova/opencv%20training) | OpenCV Bootcamp'teki 14 ders: görüntü temelleri, kamera, hizalama, panorama, HDR, takip, yüz/nesne tespiti, poz tahmini |
+| GNL-06 Python Training | [Python Training](./diginova/Python%20Training) | Python temelleri, fonksiyonlar, NumPy, Matplotlib |
+| GNL-07 PyTorch Training | [pytorch](./diginova/pytorch) | 11 notebook: MLP, CNN, transfer learning, fine-tuning, Faster/Mask R-CNN, semantik segmentasyon, YOLO11 |
+| GNL-08 VLM Training | [VLM Training](./diginova/VLM%20Training) | CLIP (embedding, zero-shot) ve Qwen2.5-VL (görüntü betimleme, nesne tespiti). Google Colab, T4 GPU |
 
-## Sanal Ortam (Virtual Environment) Mimarisi
-Tüm bu proje **`negentra_env`** adında özel bir sanal ortam (virtual environment) içerisinde geliştirilmiş ve çalıştırılmıştır. 
+Demo Package görevi ayrı bir repoda: [pre-image-toolkit](https://github.com/SENA-o7/pre-image-toolkit)
 
-**Neden Sanal Ortam Kullandık?**
-1. **Çakışmaları Önlemek:** `opencv-python`, `mediapipe`, `ultralytics` ve `reflex` gibi kütüphanelerin belirli sürüm gereksinimleri vardır. Bunların bilgisayardaki global Python kurulumunu bozmaması için izole bir alan yarattık.
-2. **Taşınabilirlik (Reproducibility):** Projeyi sunum yapacağımız başka bir bilgisayara veya mentörün cihazına taşıdığımızda, tüm bağımlılıkların eksiksiz çalışacağından emin olmak istedik.
-3. **Subprocess (Arka Plan) Kararlılığı:** Reflex web sitemizdeki butonlara tıklandığında ağır OpenCV ve YOLO algoritmaları çalışmaktadır. Eğer bu kodlar doğrudan sitenin içinde çalıştırılsaydı web sitemiz kilitlenirdi. Bunun yerine kodların web sitesinden bağımsız olarak "arka planda" (Subprocess ile) ve kendi özel kütüphane ortamında çalışmasını sağladık. Böylece sitemiz her zaman hızlı ve akıcı kaldı.
+## Çalıştırma
 
-## Kurulum ve Çalıştırma 
-1. **Gerekli Kütüphaneleri Kurun:**
+Her klasörde bir `requirements.txt` var:
 
-2. **Web Arayüzünü (Reflex) Başlatın:**
-   Kütüphaneler başarıyla kurulduktan sonra, web sitesini ayağa kaldırmak için terminalde `Hafta4` klasörüne girin ve Reflex sunucusunu başlatın:
-   ```bash
-   cd Hafta4
-   reflex run
-   ```
-   
-> **Not:** Sistem çalıştıktan sonra tarayıcınızdan `http://localhost:3000` adresine giderek portfolyoyu görüntüleyebilir ve tüm algoritmaları test edebilirsiniz.
+```bash
+pip install -r requirements.txt
+```

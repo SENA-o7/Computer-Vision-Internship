@@ -6,7 +6,7 @@ OpenCV Bootcamp videolarını izlerken yazdığım notebook'lar ve scriptler. He
 
 - Gerekenler: Python, `opencv-contrib-python`, `numpy`, `matplotlib`, `jupyter`, `imageio-ffmpeg`
 - `.ipynb` dosyalarını Jupyter Notebook ile açıp hücreleri sırayla çalıştırıyorum. Her notebook'un başındaki **Download Assets** hücresi o dersin resimlerini ve modellerini indiriyor.
-- `.py` dosyaları kamerayı açıyor, terminalden çalıştırılıyor: `python 05.py` (ESC ile kapanıyor).
+- `.py` dosyaları kamerayı açıyor, terminalden çalıştırılıyor: `python 05_accessing_the_camera.py` (ESC ile kapanıyor).
 
 ## Neler öğrendim
 
