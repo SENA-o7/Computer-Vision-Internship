@@ -65,13 +65,13 @@ OpenCV Bootcamp videolarını izlerken yazdığım notebook'lar ve scriptler. He
 - `cv2.warpPerspective()` ile resmi bükerek şablonun üzerine oturtuyorum.
 
 ### 09 - Panorama
-- Panorama adımları: keypoint bulma → eşleştirme → homography → birleştirme ve karıştırma (blending).
+- Panorama adımları: keypoint bulma -> eşleştirme -> homography -> birleştirme ve karıştırma (blending).
 - OpenCV'de bunların hepsini `cv2.Stitcher_create()` ve `stitcher.stitch(images)` tek seferde yapıyor. `status == 0` ise başarılı.
 
 ### 10 - HDR Imaging
 - Normal resimler kanal başına 8 bit (0-255); çok parlak yerler 255'te, çok karanlık yerler 0'da kayboluyor.
 - Aynı sahneyi farklı pozlama süreleriyle çekip birleştirince **HDR** resim elde ediliyor.
-- Adımlar: `createAlignMTB` (hizalama) → `createCalibrateDebevec` (kamera tepki fonksiyonu) → `createMergeDebevec` (birleştirme) → **tonemapping** (Drago, Reinhard, Mantiuk) ile ekranda gösterilebilir 8 bitlik resme çevirme.
+- Adımlar: `createAlignMTB` (hizalama) -> `createCalibrateDebevec` (kamera tepki fonksiyonu) -> `createMergeDebevec` (birleştirme) -> **tonemapping** (Drago, Reinhard, Mantiuk) ile ekranda gösterilebilir 8 bitlik resme çevirme.
 
 ### 11 - Object Tracking
 - İlk karede kutusu verilen bir nesneyi sonraki karelerde takip etmek.
